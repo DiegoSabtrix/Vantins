@@ -94,7 +94,7 @@ export async function POST(request: Request) {
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload),
       cache: 'no-store',
-      redirect: 'error',
+      redirect: 'follow',
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return json({ error: 'No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos.' }, 502);

@@ -6,6 +6,7 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
@@ -13,6 +14,12 @@ declare global {
 export function trackEvent(name: string, params: AnalyticsParams = {}) {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
   window.gtag('event', name, params);
+}
+
+/** Sends a Meta Pixel event after the browser-side lead request succeeds. */
+export function trackMetaEvent(name: string, params: AnalyticsParams = {}) {
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  window.fbq('track', name, params);
 }
 
 export function classifyCta(destination: string) {

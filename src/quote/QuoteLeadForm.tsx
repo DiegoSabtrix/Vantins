@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import type { Lang } from '@/i18n';
-import { trackEvent } from '@/analytics';
+import { trackEvent, trackMetaEvent } from '@/analytics';
 
 type QuoteKind = 'truck' | 'health' | 'life';
 type Values = {
@@ -37,6 +37,7 @@ export function QuoteLeadForm({ kind, lang }: { kind: QuoteKind; lang: Lang }) {
       });
       if (!response.ok) throw new Error();
       trackEvent('generate_lead', { form_type: `get_quote_${kind}`, language: lang });
+      trackMetaEvent('Lead', { content_name: 'Vantins quote request', form_type: `get_quote_${kind}`, language: lang });
       setStatus('sent');
     } catch { setStatus('idle'); setError(es ? 'No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos.' : 'We could not send your request. Please try again or call us.'); }
   }

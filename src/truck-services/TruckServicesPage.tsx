@@ -19,7 +19,7 @@ import { LanguageProvider, useLang } from '@/i18n';
 import type { Lang } from '@/i18n';
 import { SALES_PHONE_TEL } from '@/utils/constants';
 import { fadeUp, staggerContainer, staggerItem, viewportOnce } from '@/utils/motion';
-import { trackEvent } from '@/analytics';
+import { trackEvent, trackMetaEvent } from '@/analytics';
 
 type Service = {
   title: string;
@@ -183,6 +183,7 @@ function TruckServicesContent() {
       }) });
       if (!response.ok) throw new Error();
       trackEvent('generate_lead', { form_type: 'truck_services_consultation', language: lang });
+      trackMetaEvent('Lead', { content_name: 'Vantins truck services consultation', form_type: 'truck_services_consultation', language: lang });
       setStatus('sent');
     } catch { setStatus('idle'); setSubmitError(lang === 'es' ? 'No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos.' : 'We could not send your request. Please try again or call us.'); }
   }

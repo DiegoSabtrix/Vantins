@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { AnalyticsClickTracker } from "@/components/analytics/AnalyticsClickTracker";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import "../src/index.css";
 
 const siteUrl = "https://vantins-website.diego681936.chatgpt.site";
@@ -66,10 +68,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <head>
         <Script
-          src="https://www.uchat.com.au/widget/f307167w181055.js"
-          strategy="beforeInteractive"
-        />
-        <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-8E0Z9TD179"
           strategy="afterInteractive"
         />
@@ -83,7 +81,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </Script>
       </head>
       <body>
+        <noscript>
+          <img height="1" width="1" style={{ display: 'none' }} src="https://www.facebook.com/tr?id=2204816953459206&ev=PageView&noscript=1" alt="" />
+        </noscript>
+        <MetaPixel />
         <AnalyticsClickTracker />
+        <WhatsAppButton />
         {children}
       </body>
     </html>

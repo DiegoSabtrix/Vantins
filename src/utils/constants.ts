@@ -12,8 +12,8 @@ import type { IconComponent } from '@/types';
 export const SALES_PHONE = '+1 (754) 290-0308';
 /** Same number in a dialable form for `tel:` links. */
 export const SALES_PHONE_TEL = '+17542900308';
-/** Company WhatsApp deep link used by the Help & Support page. */
-export const WHATSAPP_HREF = 'https://wa.me/14704724895';
+/** Company WhatsApp deep link used across the site. */
+export const WHATSAPP_HREF = 'https://wa.me/19315758355';
 
 /**
  * Icons paired by index with the localized feature list (see `useT().features`).

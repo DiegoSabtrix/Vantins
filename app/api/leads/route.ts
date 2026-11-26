@@ -3,6 +3,7 @@ const FORMS = {
   get_quote_health: { page: '/get-quote', label: 'Health Insurance' },
   get_quote_life: { page: '/get-quote', label: 'Life Insurance' },
   truck_services_consultation: { page: '/truck-services', label: 'Truck Services Consultation' },
+  meta_truck_application: { page: '/application', label: 'Meta Truck Insurance Application' },
 } as const;
 
 type FormId = keyof typeof FORMS;
@@ -31,18 +32,27 @@ export async function POST(request: Request) {
     const phone = clean(data.phone, 30);
     const email = clean(data.email, 254);
     const state = clean(data.state, 50).toUpperCase();
-    if (name.length < 2 || name.length > 100 || !validPhone(phone) || !validEmail(email) || !state || state.length > 50 || data.contactConsent !== true) return json({ error: 'Revisa nombre, teléfono, correo, estado y autorización.' }, 400);
+    const invalidFields = [
+      ...(name.length < 2 || name.length > 100 ? ['name'] : []),
+      ...(!validPhone(phone) ? ['phone'] : []),
+      ...(!validEmail(email) ? ['email'] : []),
+      ...(!state || state.length > 50 ? ['state'] : []),
+      ...(data.contactConsent !== true ? ['contactConsent'] : []),
+    ];
+    if (invalidFields.length) return json({ error: 'Revisa los campos marcados y autoriza el contacto para enviar la solicitud.', fields: invalidFields }, 400);
     if (formId !== 'truck_services_consultation' && !['FL', 'TX'].includes(state)) return json({ error: 'Selecciona un estado donde Vantins puede atenderte.' }, 400);
 
     const operationType = clean(data.operationType, 80);
     const fleetSize = clean(data.fleetSize, 40);
     const householdSize = clean(data.householdSize, 20);
     const coverageAmount = clean(data.coverageAmount, 40);
+    const coverageInterest = clean(data.coverageInterest, 100);
     const service = clean(data.service, 100);
     if ((formId === 'get_quote_truck' && (!operationType || !fleetSize)) ||
         (formId === 'get_quote_health' && !householdSize) ||
         (formId === 'get_quote_life' && !coverageAmount) ||
-        (formId === 'truck_services_consultation' && !service)) return json({ error: 'Completa los datos obligatorios.' }, 400);
+        (formId === 'truck_services_consultation' && !service) ||
+        (formId === 'meta_truck_application' && !coverageInterest)) return json({ error: 'Selecciona el tipo de cobertura que deseas revisar.', fields: ['coverageInterest'] }, 400);
 
     const coverages = data.coverages;
     if (coverages !== undefined && (!Array.isArray(coverages) || coverages.length > 10 || coverages.some(v => typeof v !== 'string' || v.length > 60))) return json({ error: 'Revisa las coberturas.' }, 400);
@@ -73,16 +83,17 @@ export async function POST(request: Request) {
       has_mc: clean(data.hasMc, 30),
       vehicle_count: clean(data.vehicleCount, 20),
       vehicle_type: clean(data.vehicleType, 80),
-      service_requested: service,
+      coverage_interest: coverageInterest,
+      service_requested: service || coverageInterest,
       preferred_date_time: clean(data.preferredDateTime, 40),
-      internal_notification_line: [name, phone, state, form.label, service || operationType || coverageAmount || householdSize].filter(Boolean).join(' | '),
+      internal_notification_line: [name, phone, state, form.label, service || operationType || coverageInterest || coverageAmount || householdSize].filter(Boolean).join(' | '),
       consent_to_contact_about_request: true,
-      marketing_sms_consent: false,
+      marketing_sms_consent: formId === 'meta_truck_application' && data.marketingSmsConsent === true,
       submitted_at: new Date().toISOString(),
       utm_source: clean(utm.source, 100), utm_medium: clean(utm.medium, 100), utm_campaign: clean(utm.campaign, 100),
       utm_content: clean(utm.content, 100), utm_term: clean(utm.term, 100), utm_segment: clean(utm.segment, 100),
     };
-    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000) });
+    const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), cache: 'no-store', redirect: 'follow', signal: AbortSignal.timeout(10000) });
     if (!response.ok) return json({ error: 'No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos.' }, 502);
     return json({ ok: true });
   } catch { return json({ error: 'No pudimos enviar tu solicitud. Inténtalo de nuevo o llámanos.' }, 502); }
