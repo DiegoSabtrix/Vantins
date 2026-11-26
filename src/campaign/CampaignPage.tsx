@@ -1,9 +1,22 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Logo } from '@/components/ui';
 import { IconArrowRight, IconCheck, IconChevronDown, IconShield } from '@/components/icons';
 import { trackEvent, trackMetaEvent } from '@/analytics';
+import { useMediaQuery } from '@/hooks';
+
+const campaignHeroVideos = [
+  {
+    src: '/assets/hero-trucks-rest-area.mp4',
+    label: 'Freight operations',
+  },
+  {
+    src: '/assets/hero-truck-aerial.mp4',
+    label: 'Transportation in motion',
+  },
+];
 
 type Language = 'en' | 'es';
 type Step = 1 | 2;
@@ -234,11 +247,13 @@ function Field({ label, required, children, hint }: { label: string; required?: 
 export function CampaignPage() {
   const [language, setLanguage] = useState<Language>('en');
   const [step, setStep] = useState<Step>(1);
+  const [activeHeroVideo, setActiveHeroVideo] = useState(0);
   const [values, setValues] = useState<FormValues>(DEFAULT_VALUES);
   const [leadId, setLeadId] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'success'>('idle');
   const [error, setError] = useState('');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const copy = COPY[language];
 
   useEffect(() => {
@@ -355,6 +370,9 @@ export function CampaignPage() {
     ? `Hola Vantins, soy ${values.firstName} ${values.lastName}. Mi USDOT es ${values.usdot} y quiero comparar mi seguro antes de renovar.`
     : `Hi Vantins, I am ${values.firstName} ${values.lastName}. My USDOT is ${values.usdot} and I want to compare my insurance before renewal.`;
   const whatsappHref = `https://wa.me/19315758355?text=${encodeURIComponent(whatsappText)}`;
+  const showNextHeroVideo = () => {
+    setActiveHeroVideo((current) => (current + 1) % campaignHeroVideos.length);
+  };
   const inputClass = 'mt-2 min-h-12 w-full rounded-xl border border-[#d7dee9] bg-white px-4 py-3 text-base text-[#1a2840] shadow-sm outline-none transition focus:border-[#f59e0b] focus:ring-2 focus:ring-[#f59e0b]/25';
 
   return (
@@ -373,8 +391,25 @@ export function CampaignPage() {
 
       <main id="top">
         <section className="relative isolate overflow-hidden bg-[#0b1424] text-white">
-          <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url('/trucker.jpg')" }} aria-hidden="true" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(7,16,31,.98)_0%,rgba(7,16,31,.91)_38%,rgba(7,16,31,.68)_72%,rgba(7,16,31,.84)_100%)]" aria-hidden="true" />
+          <div className="absolute inset-0 -z-30 bg-[#050706]" aria-hidden="true">
+            <AnimatePresence initial={false}>
+              <motion.video
+                key={campaignHeroVideos[activeHeroVideo].src}
+                className="absolute inset-0 h-full w-full object-cover"
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ opacity: { duration: 1.1 }, scale: { duration: 8 } }}
+                src={campaignHeroVideos[activeHeroVideo].src}
+                autoPlay={!reduceMotion}
+                muted
+                playsInline
+                preload="auto"
+                onEnded={showNextHeroVideo}
+              />
+            </AnimatePresence>
+          </div>
+          <div className="absolute inset-0 -z-20 bg-[linear-gradient(90deg,rgba(7,16,31,.98)_0%,rgba(7,16,31,.91)_38%,rgba(7,16,31,.68)_72%,rgba(7,16,31,.84)_100%)]" aria-hidden="true" />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(7,16,31,.96)_0%,transparent_55%)]" aria-hidden="true" />
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_470px] lg:gap-14 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
